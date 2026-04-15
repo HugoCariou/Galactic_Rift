@@ -1,4 +1,4 @@
-import {
+﻿import {
   GameState,
   PlayerState,
   Card,
@@ -156,7 +156,7 @@ export function drawPhase(state: GameState): GameState {
   log.push({
     turn: state.turn,
     phase: 'draw',
-    message: `Tour ${state.turn} — Vous avez ${playerCP} PC.`,
+    message: `Tour ${state.turn} â€” Vous avez ${playerCP} PC.`,
     type: 'info',
   });
 
@@ -216,8 +216,8 @@ export function deployCard(
       turn: state.turn,
       phase: 'deploy',
       message: isPlayer
-        ? `Vous déployez ${card.name} sur ${theater === 'space' ? 'Espace' : theater === 'ground' ? 'Sol' : 'Force'}.`
-        : `L'adversaire déploie une unité sur ${theater === 'space' ? 'Espace' : theater === 'ground' ? 'Sol' : 'Force'}.`,
+        ? `Vous dÃ©ployez ${card.name} sur ${theater === 'space' ? 'Espace' : theater === 'ground' ? 'Sol' : 'Force'}.`
+        : `L'adversaire dÃ©ploie une unitÃ© sur ${theater === 'space' ? 'Espace' : theater === 'ground' ? 'Sol' : 'Force'}.`,
       type: 'deploy',
       faction: card.faction,
     },
@@ -274,7 +274,7 @@ export function resolveOrders(state: GameState): GameState {
   log.push({
     turn: state.turn,
     phase: 'reveal',
-    message: `Révélation des ordres ! ${firstName} a l'initiative.`,
+    message: `RÃ©vÃ©lation des ordres ! ${firstName} a l'initiative.`,
     type: 'order',
   });
 
@@ -307,9 +307,9 @@ function resolveOneOrder(
     reinforce: 'Renforcer',
     reposition: 'Repositionner',
     sabotage: 'Saboter',
-    maneuver: 'Manœuvrer',
+    maneuver: 'ManÅ“uvrer',
     dominate: 'Dominer',
-    protect: 'Protéger',
+    protect: 'ProtÃ©ger',
   };
   const isPlayer = who === 'player';
   const label = isPlayer ? 'Vous' : "L'adversaire";
@@ -377,7 +377,7 @@ function resolveAttack(
         log.push({
           turn: state.turn,
           phase: 'resolve',
-          message: `${target.name} est détruit(e) !`,
+          message: `${target.name} est dÃ©truit(e) !`,
           type: 'damage',
         });
         defenders = defenders.filter((d) => d.instanceId !== target.instanceId);
@@ -385,7 +385,7 @@ function resolveAttack(
         log.push({
           turn: state.turn,
           phase: 'resolve',
-          message: `${attacker.name} inflige ${dmg} à ${target.name} (${target.currentHp} PV restants).`,
+          message: `${attacker.name} inflige ${dmg} Ã  ${target.name} (${target.currentHp} PV restants).`,
           type: 'damage',
         });
       }
@@ -413,7 +413,7 @@ function resolveAttack(
     log.push({
       turn: state.turn,
       phase: 'resolve',
-      message: `${moralDmg} dégâts au Moral ${isPlayer ? 'adverse' : 'allié'} ! (${newMoral} restant)`,
+      message: `${moralDmg} dÃ©gÃ¢ts au Moral ${isPlayer ? 'adverse' : 'alliÃ©'} ! (${newMoral} restant)`,
       type: 'damage',
     });
   }
@@ -472,7 +472,7 @@ function resolveProtect(
   log.push({
     turn: state.turn,
     phase: 'resolve',
-    message: `Toutes les unités ${who === 'player' ? 'alliées' : 'adverses'} gagnent +2 PV.`,
+    message: `Toutes les unitÃ©s ${who === 'player' ? 'alliÃ©es' : 'adverses'} gagnent +2 PV.`,
     type: 'action',
   });
 
@@ -492,7 +492,7 @@ function resolveDominate(
     log.push({
       turn: state.turn,
       phase: 'resolve',
-      message: `Domination ! -2 Moral ${who === 'player' ? 'adverse' : 'allié'} (${newMoral}).`,
+      message: `Domination ! -2 Moral ${who === 'player' ? 'adverse' : 'alliÃ©'} (${newMoral}).`,
       type: 'control',
     });
     return { ...state, [target]: { ...state[target], moral: newMoral } };
@@ -500,7 +500,7 @@ function resolveDominate(
     log.push({
       turn: state.turn,
       phase: 'resolve',
-      message: `Domination échouée — le théâtre n'est pas contrôlé.`,
+      message: `Domination Ã©chouÃ©e â€” le thÃ©Ã¢tre n'est pas contrÃ´lÃ©.`,
       type: 'info',
     });
     return state;
@@ -528,7 +528,7 @@ function resolveSabotage(
     log.push({
       turn: state.turn,
       phase: 'resolve',
-      message: `Sabotage ! ${destroyed.name} est détruit(e) !`,
+      message: `Sabotage ! ${destroyed.name} est dÃ©truit(e) !`,
       type: 'damage',
     });
 
@@ -577,7 +577,7 @@ function resolveReposition(
   return state;
 }
 
-function getEffectiveAtk(unit: DeployedCard): number {
+export function getEffectiveAtk(unit: DeployedCard): number {
   let atk = unit.atk || 0;
   for (const mod of unit.modifiers) {
     if (mod.type === 'atk_buff') atk += mod.value;
@@ -600,8 +600,8 @@ export function checkControl(state: GameState): GameState {
   const theaterNames: Record<Theater, string> = { space: 'Espace', ground: 'Sol', force: 'Force' };
 
   for (const t of theaterList) {
-    const playerForce = newTheaters[t].playerUnits.reduce((s, u) => s + (u.atk || 0), 0);
-    const opponentForce = newTheaters[t].opponentUnits.reduce((s, u) => s + (u.atk || 0), 0);
+    const playerForce = newTheaters[t].playerUnits.reduce((s, u) => s + getEffectiveAtk(u), 0);
+    const opponentForce = newTheaters[t].opponentUnits.reduce((s, u) => s + getEffectiveAtk(u), 0);
 
     let controller: 'player' | 'opponent' | 'contested' = 'contested';
     if (playerForce > opponentForce) controller = 'player';
@@ -614,7 +614,7 @@ export function checkControl(state: GameState): GameState {
       log.push({
         turn: state.turn,
         phase: 'control',
-        message: `${controller === 'player' ? 'Vous contrôlez' : "L'adversaire contrôle"} ${theaterNames[t]} !`,
+        message: `${controller === 'player' ? 'Vous contrÃ´lez' : "L'adversaire contrÃ´le"} ${theaterNames[t]} !`,
         type: 'control',
       });
     }
@@ -647,7 +647,7 @@ export function checkVictory(state: GameState): GameState {
     log.push({
       turn: state.turn,
       phase: 'end',
-      message: 'Votre Moral tombe à 0. Défaite...',
+      message: 'Votre Moral tombe Ã  0. DÃ©faite...',
       type: 'victory',
     });
     return { ...state, winner: 'opponent', log };
@@ -656,7 +656,7 @@ export function checkVictory(state: GameState): GameState {
     log.push({
       turn: state.turn,
       phase: 'end',
-      message: 'Le Moral adverse tombe à 0. Victoire !',
+      message: 'Le Moral adverse tombe Ã  0. Victoire !',
       type: 'victory',
     });
     return { ...state, winner: 'player', log };
@@ -676,7 +676,7 @@ export function checkVictory(state: GameState): GameState {
     log.push({
       turn: state.turn,
       phase: 'end',
-      message: 'Vous dominez 2 théâtres depuis 2 tours ! Victoire par domination !',
+      message: 'Vous dominez 2 thÃ©Ã¢tres depuis 2 tours ! Victoire par domination !',
       type: 'victory',
     });
     return { ...state, winner: 'player', log };
@@ -685,7 +685,7 @@ export function checkVictory(state: GameState): GameState {
     log.push({
       turn: state.turn,
       phase: 'end',
-      message: "L'adversaire domine 2 théâtres depuis 2 tours. Défaite par domination...",
+      message: "L'adversaire domine 2 thÃ©Ã¢tres depuis 2 tours. DÃ©faite par domination...",
       type: 'victory',
     });
     return { ...state, winner: 'opponent', log };

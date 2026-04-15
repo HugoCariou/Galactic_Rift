@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { BottomNav } from "@/components/layout/BottomNav";
 
@@ -14,10 +15,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="h-full antialiased">
+    <html lang="fr" className="h-full antialiased" data-scroll-behavior="smooth">
       <body className="min-h-full flex flex-col bg-[var(--bg-deep)] text-[var(--text-primary)]">
-        <div className="starfield" aria-hidden="true" />
-        <main className="flex-1 relative z-10 pb-safe">{children}</main>
+        <div className="starfield" aria-hidden="true" />    
+        <main className="flex-1 relative z-10 pb-safe">
+          <Suspense fallback={null}>
+            {children}
+          </Suspense>
+        </main>
         <BottomNav />
       </body>
     </html>
