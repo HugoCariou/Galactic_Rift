@@ -1,14 +1,14 @@
-import {
+﻿import {
   GameState,
   Theater,
   PlacedOrder,
   OrderType,
   Card,
 } from './types';
-import { deployCard, placeOrder } from './gameEngine';
+import { deployCard, placeOrder, getEffectiveAtk } from './gameEngine';
 
 // ============================================================
-// AI — Logic for opponent
+// AI â€” Logic for opponent
 // ============================================================
 
 export function aiDeployPhase(state: GameState): GameState {
@@ -49,11 +49,11 @@ function getBestTheaterForCard(state: GameState, card: Card): Theater {
 
   for (const t of theaters) {
     const force = state.theaters[t].opponentUnits.reduce(
-      (s, u) => s + (u.atk || 0),
+      (s, u) => s + getEffectiveAtk(u),
       0
     );
     const enemyForce = state.theaters[t].playerUnits.reduce(
-      (s, u) => s + (u.atk || 0),
+      (s, u) => s + getEffectiveAtk(u),
       0
     );
     const diff = force - enemyForce;
@@ -72,11 +72,11 @@ export function aiOrderPhase(state: GameState): GameState {
 
   const theaterAnalysis = theaters.map((t) => {
     const myForce = state.theaters[t].opponentUnits.reduce(
-      (s, u) => s + (u.atk || 0),
+      (s, u) => s + getEffectiveAtk(u),
       0
     );
     const enemyForce = state.theaters[t].playerUnits.reduce(
-      (s, u) => s + (u.atk || 0),
+      (s, u) => s + getEffectiveAtk(u),
       0
     );
     const myUnits = state.theaters[t].opponentUnits.length;
@@ -104,16 +104,16 @@ export function aiOrderPhase(state: GameState): GameState {
   // First order: best strategic choice
   const best = sorted[0];
   if (best.controlled && best.consecutiveControl >= 1) {
-    // Almost winning this theater — dominate!
+    // Almost winning this theater â€” dominate!
     orders.push({ type: 'dominate', theater: best.theater, revealed: false });
   } else if (best.advantage > 0 && best.enemyUnits > 0) {
-    // Advantage and enemies present — attack!
+    // Advantage and enemies present â€” attack!
     orders.push({ type: 'attack', theater: best.theater, revealed: false });
   } else if (best.advantage > 0 && best.enemyUnits === 0) {
-    // No enemies — dominate
+    // No enemies â€” dominate
     orders.push({ type: 'dominate', theater: best.theater, revealed: false });
   } else {
-    // No clear advantage — reinforce weakest
+    // No clear advantage â€” reinforce weakest
     const weakest = sorted[sorted.length - 1];
     orders.push({ type: 'reinforce', theater: weakest.theater, revealed: false });
   }
